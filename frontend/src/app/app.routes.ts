@@ -8,6 +8,7 @@ import { CrmCustomerComponent } from './components/crm-customer/crm-customer.com
 import { CrmDashboardComponent } from './components/crm-dashboard/crm-dashboard.component';
 import { CrmHomeComponent } from './components/crm-home/crm-home.component';
 import { CrmLayoutComponent } from './components/crm-layout/crm-layout.component';
+import { CrmBirthdaysComponent } from './components/crm-birthdays/crm-birthdays.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/customers', pathMatch: 'full' },
@@ -25,7 +26,8 @@ export const routes: Routes = [
       { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
       { path: 'dashboard', component: CrmDashboardComponent },
       { path: 'customers', component: CrmHomeComponent },
-      { path: 'customers/:id', component: CrmCustomerComponent }
+      { path: 'customers/:id', component: CrmCustomerComponent },
+      { path: 'birthdays', component: CrmBirthdaysComponent }
     ]
   },
   { path: '**', redirectTo: '/customers' }

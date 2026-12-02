@@ -14,7 +14,7 @@ export class CrmLayoutComponent {
   readonly navItems = [
     { label: 'Dashboard', icon: '📊', route: '/crm/dashboard' },
     { label: 'Clientes', icon: '👥', route: '/crm/customers' },
-    { label: 'Aniversariantes', icon: '🎂', route: '/crm', disabled: true },
+    { label: 'Aniversariantes', icon: '🎂', route: '/crm/birthdays' },
     { label: 'Aguardando Retirada', icon: '📦', route: '/crm', disabled: true },
     { label: 'Laboratório', icon: '🧪', route: '/crm', disabled: true },
     { label: 'Campanhas', icon: '📢', route: '/crm', disabled: true },
@@ -35,6 +35,11 @@ export class CrmLayoutComponent {
   }
 
   private getPageLabel(url: string): string {
-    return url.includes('/crm/customers') ? 'Clientes' : 'Dashboard';
+    if (url.includes('/crm/customers')) {
+      return 'Clientes';
+    } else if (url.includes('/crm/birthdays')) {
+      return 'Aniversariantes';
+    }
+    return 'Dashboard';
   }
 }

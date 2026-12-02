@@ -27,9 +27,9 @@ O desenvolvimento deve sempre priorizar:
 
 **Progresso Geral**
 
-🟩🟩🟩⬜⬜⬜⬜⬜⬜⬜
+🟩🟩🟩🟩⬜⬜⬜⬜⬜⬜
 
-**30% Concluído**
+**35% Concluído**
 
 ---
 
@@ -122,45 +122,63 @@ Funcionalidades:
 
 ---
 
-# 🚧 Módulo Atual
-
 ## CRM V2
 
-Status:
+Status: ✅ Concluído
 
-🚧 Em Desenvolvimento
+Funcionalidades entregues:
 
-Objetivo:
-
-Transformar o CRM em uma ferramenta comercial completa.
-
-Atualização recente:
-
-- Unificação da navegação para a rota principal `/crm`
-- Dashboard como página central do CRM
-- Organização dos cards por indicadores, perfil e operacional
-- Preparação da estrutura para futuras áreas: gráficos, campanhas, WhatsApp e relatórios
-
-Funcionalidades planejadas:
-
-- Dashboard
+- Dashboard com métricas consolidadas
 - Clientes VIP
 - Clientes Novos
 - Clientes Inativos
-- Aniversariantes
-- Dias sem comprar
-- Timeline do Cliente
-- Preparação para WhatsApp
+- Card de Clientes Recorrentes
+- Vínculo entre Cliente e OS
+- Navegação unificada em `/crm`
 
-Prioridade:
+---
 
-⭐⭐⭐⭐⭐
+## CRM V3 - Aniversariantes & Classificação Centralizada
+
+Status: ✅ Concluído
+
+Funcionalidades entregues:
+
+- **Tela de Aniversariantes**: Módulo CRM para visualizar clientes aniversariantes do mês
+  - Filtros por nome, CPF e telefone
+  - Cálculo automático de idade
+  - Ordenação por data próxima de aniversário
+  - Integração com WhatsApp para mensagens personalizadas
+  - Visualização de histórico (última OS, total de OS, categoria)
+
+- **Serviço de Classificação Centralizado**: Backend service que centraliza as regras de classificação
+  - Novo: 1 OS
+  - Recorrente: 2-4 OS
+  - VIP: 5+ OS OU total gasto >= R$ 1.000
+  - Inativo: sem OS OU última OS > 180 dias
+  - Utilizado por Dashboard e Customer List para garantir consistência
+
+---
+
+# 🚧 Módulo Atual
+
+## Próximas Fases CRM
+
+Status: 🚧 Em Desenvolvimento
+
+Funcionalidades planejadas para os próximos sprints:
+
+- Dias sem comprar (clientes inativos com oferta de retorno)
+- Timeline do Cliente (histórico visual de interações)
+- Preparação para WhatsApp Integration (campanhas, promoções)
+- Relatórios de CRM (analytics avançados)
+- Segmentação de Clientes
+
+Prioridade: ⭐⭐⭐⭐⭐
 
 ---
 
 # 📅 Próximos Módulos
-
-## Estoque
 
 Planejado
 

@@ -5,6 +5,7 @@ import { Customer } from '../../models/customer.model';
 import { ServiceOrder } from '../../models/service-order.model';
 import { CustomerService } from '../../services/customer.service';
 import { ServiceOrderService } from '../../services/service-order.service';
+import { formatDateOnly } from '../../utils/date-only.util';
 
 @Component({
   selector: 'app-crm-customer',
@@ -97,6 +98,10 @@ Como podemos ajudá-lo hoje?`);
       style: 'currency',
       currency: 'BRL'
     }).format(value || 0);
+  }
+
+  formatBirthDate(value?: string): string {
+    return formatDateOnly(value);
   }
 
   get totalOrders(): number {

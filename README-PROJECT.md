@@ -370,6 +370,73 @@ Response example:
 }
 ```
 
+### CRM V3 Features
+
+#### Birthday Screen (Aniversariantes)
+- ✅ Display customers with birthdays this month
+- ✅ Format birth dates directly from `yyyy-MM-dd` calendar components as `dd/MM/yyyy`, without JavaScript timezone conversion
+- ✅ Automatic age calculation
+- ✅ Filter by name, CPF, and phone
+- ✅ Sort by upcoming birthday date
+- ✅ Customer category badges (Novo, Recorrente, VIP, Inativo)
+- ✅ Display last service order date and total orders
+- ✅ WhatsApp integration with personalized birthday message template
+- ✅ Quick actions: View customer details or send WhatsApp message
+
+**Birth date timezone correction**
+- Cause: JavaScript `new Date('yyyy-MM-dd')` treats the ISO date-only string as UTC; formatting it in a negative local timezone can display the previous day.
+- Solution: the frontend parses and formats date-only values using their year, month, and day components. The backend already uses Java `LocalDate`, which remains serialized as `yyyy-MM-dd`.
+- Customer creation and editing continue to send and receive ISO date strings directly through `<input type="date">`. No database records or stored dates are modified.
+
+#### Centralized Customer Classification Service
+- ✅ Backend service (`CustomerClassificationService`) centralizing classification rules
+- ✅ Frontend service (`customer-classification.service.ts`) replicating rules for UI rendering
+- ✅ Consistent classification across all CRM screens (Dashboard, Customer List, Birthdays)
+- ✅ Classification rules:
+  - **Novo**: Customers with exactly 1 service order
+  - **Recorrente**: Customers with 2-4 service orders
+  - **VIP**: Customers with 5+ orders OR total spent >= R$ 1.000
+  - **Inativo**: Customers with no orders OR last order > 180 days ago
+
+**Backend files**
+- `src/main/java/com/otica_system/domain/CustomerCategory.java` — Enum with category labels
+- `src/main/java/com/otica_system/service/customer/CustomerClassificationService.java` — Classification service
+- `src/main/java/com/otica_system/dto/birthday/BirthdayCustomerDTO.java` — Birthday DTO
+- `src/main/java/com/otica_system/repository/BirthdayRepository.java` — Birthday repository
+- `src/main/java/com/otica_system/service/birthday/BirthdayService.java` — Birthday service interface
+- `src/main/java/com/otica_system/service/birthday/impl/BirthdayServiceImpl.java` — Birthday service implementation
+- `src/main/java/com/otica_system/controller/crm/BirthdayController.java` — REST controller exposing `GET /api/crm/birthdays`
+
+**Frontend files**
+- `frontend/src/app/components/crm-birthdays/crm-birthdays.component.ts` — Birthday component logic
+- `frontend/src/app/components/crm-birthdays/crm-birthdays.component.html` — Birthday template
+- `frontend/src/app/components/crm-birthdays/crm-birthdays.component.scss` — Birthday styles
+- `frontend/src/app/services/birthday.service.ts` — Angular service for birthday API calls
+- `frontend/src/app/services/customer-classification.service.ts` — Angular service for client-side classification
+- `frontend/src/app/app.routes.ts` — added route `/crm/birthdays`
+- `frontend/src/app/components/crm-layout/crm-layout.component.ts` — updated sidebar navigation
+
+**Example: birthday endpoint**
+```http
+GET /api/crm/birthdays
+```
+
+Response example:
+```json
+[
+  {
+    "customerId": 1,
+    "customerName": "João Silva",
+    "customerPhone": "81999999999",
+    "customerCpf": "12345678901",
+    "birthDate": "1985-07-15",
+    "totalOrders": 8,
+    "totalSpent": 2500.00,
+    "lastIssueDate": "2026-06-10"
+  }
+]
+```
+
 ### Business Rules
 - Name is required
 - Phone is required

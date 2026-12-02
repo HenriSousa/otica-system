@@ -1,0 +1,82 @@
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>Aniversariantes</h1>
+      <p>Clientes que fazem aniversário neste mês.</p>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="error-message">{{ error }}</div>
+  <div *ngIf="loading" class="loading">Carregando aniversariantes...</div>
+
+  <section *ngIf="!loading" class="card">
+    <div class="info-card">
+      <div>
+        <p class="info-label">Aniversariantes do mês</p>
+        <h2>{{ customers.length }} Clientes</h2>
+      </div>
+    </div>
+  </section>
+
+  <section *ngIf="!loading" class="card">
+    <div class="filters">
+      <div class="filter-group">
+        <label>Nome</label>
+        <input type="text" [(ngModel)]="nameFilter" (ngModelChange)="applyFilters()" placeholder="Pesquisar cliente..." />
+      </div>
+      <div class="filter-group">
+        <label>CPF</label>
+        <input type="text" [(ngModel)]="cpfFilter" (ngModelChange)="applyFilters()" placeholder="Pesquisar CPF..." />
+      </div>
+      <div class="filter-group">
+        <label>Telefone</label>
+        <input type="text" [(ngModel)]="phoneFilter" (ngModelChange)="applyFilters()" placeholder="Pesquisar telefone..." />
+      </div>
+      <div class="filter-actions">
+        <button type="button" class="btn btn-secondary" (click)="clearFilters()">Limpar</button>
+      </div>
+    </div>
+
+    <div *ngIf="customers.length === 0" class="empty-state">
+      <div class="empty-icon">🎂</div>
+      <h3>Nenhum aniversariante neste mês.</h3>
+      <p>Não há clientes fazendo aniversário no mês atual.</p>
+    </div>
+
+    <div *ngIf="customers.length > 0" class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>CPF</th>
+            <th>Telefone</th>
+            <th>Data de Nascimento</th>
+            <th>Idade</th>
+            <th>Categoria</th>
+            <th>Última OS</th>
+            <th>Total de OS</th>
+            <th class="text-right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let view of customers">
+            <td>{{ view.customer.customerName }}</td>
+            <td>{{ view.customer.customerCpf }}</td>
+            <td>{{ view.customer.customerPhone }}</td>
+            <td>{{ formatDate(view.customer.birthDate) }}</td>
+            <td>{{ view.age }} anos</td>
+            <td>
+              <span class="category-badge" [ngClass]="getCategoryClass(view.category)">{{ view.category }}</span>
+            </td>
+            <td>{{ formatDate(view.customer.lastIssueDate) }}</td>
+            <td>{{ view.customer.totalOrders }}</td>
+            <td class="text-right">
+              <button type="button" class="btn btn-primary" (click)="openCustomerProfile(view.customer.customerId)">👁 Visualizar</button>
+              <button type="button" class="btn btn-secondary" (click)="openWhatsApp(view.customer)">💬 WhatsApp</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
