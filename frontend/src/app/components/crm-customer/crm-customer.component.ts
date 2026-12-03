@@ -6,6 +6,7 @@ import { ServiceOrder } from '../../models/service-order.model';
 import { CustomerService } from '../../services/customer.service';
 import { ServiceOrderService } from '../../services/service-order.service';
 import { formatDateOnly } from '../../utils/date-only.util';
+import { getServiceOrderStatusLabel } from '../../utils/service-order-status.util';
 
 @Component({
   selector: 'app-crm-customer',
@@ -102,6 +103,10 @@ Como podemos ajudá-lo hoje?`);
 
   formatBirthDate(value?: string): string {
     return formatDateOnly(value);
+  }
+
+  statusLabel(status?: string): string {
+    return getServiceOrderStatusLabel(status);
   }
 
   get totalOrders(): number {

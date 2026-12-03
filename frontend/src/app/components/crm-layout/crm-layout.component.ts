@@ -15,8 +15,8 @@ export class CrmLayoutComponent {
     { label: 'Dashboard', icon: '📊', route: '/crm/dashboard' },
     { label: 'Clientes', icon: '👥', route: '/crm/customers' },
     { label: 'Aniversariantes', icon: '🎂', route: '/crm/birthdays' },
-    { label: 'Aguardando Retirada', icon: '📦', route: '/crm', disabled: true },
-    { label: 'Laboratório', icon: '🧪', route: '/crm', disabled: true },
+    { label: 'Aguardando Retirada', icon: '📦', route: '/crm/awaiting-pickup' },
+    { label: 'Laboratório', icon: '🧪', route: '/crm/laboratory' },
     { label: 'Campanhas', icon: '📢', route: '/crm', disabled: true },
     { label: 'Relatórios', icon: '📈', route: '/crm', disabled: true },
     { label: 'Configurações', icon: '⚙', route: '/crm', disabled: true }
@@ -39,6 +39,10 @@ export class CrmLayoutComponent {
       return 'Clientes';
     } else if (url.includes('/crm/birthdays')) {
       return 'Aniversariantes';
+    } else if (url.includes('/crm/awaiting-pickup')) {
+      return 'Aguardando Retirada';
+    } else if (url.includes('/crm/laboratory')) {
+      return 'Laboratório';
     }
     return 'Dashboard';
   }

@@ -150,6 +150,8 @@ Funcionalidades entregues:
   - Ordenação por data próxima de aniversário
   - Integração com WhatsApp para mensagens personalizadas
   - Visualização de histórico (última OS, total de OS, categoria)
+- **Aguardando Retirada**: Listagem exclusiva de OS `AWAITING_PICKUP`, busca por nome/ID, indicador, visualização existente e link revisável para WhatsApp
+- **Controle de Laboratórios**: Cadastro/ativação de laboratórios, pedidos vinculados a OS, fluxo próprio de status, histórico e preparação manual de WhatsApp
 
 - **Serviço de Classificação Centralizado**: Backend service que centraliza as regras de classificação
   - Novo: 1 OS

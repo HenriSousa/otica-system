@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ServiceOrder } from '../../models/service-order.model';
 import { ServiceOrderService } from '../../services/service-order.service';
 import { CustomerService } from '../../services/customer.service';
+import { SERVICE_ORDER_STATUSES } from '../../utils/service-order-status.util';
 
 @Component({
   selector: 'app-service-order-form',
@@ -29,13 +30,7 @@ export class ServiceOrderFormComponent implements OnInit {
     { value: 'CARTAO_DEBITO', label: 'Cartão de Débito' }
   ];
 
-  statusOptions = [
-    { value: 'OPEN', label: 'Aberta' },
-    { value: 'IN_PROGRESS', label: 'Em andamento' },
-    { value: 'READY', label: 'Pronta' },
-    { value: 'DELIVERED', label: 'Entregue' },
-    { value: 'CANCELED', label: 'Cancelada' }
-  ];
+  readonly statusOptions = SERVICE_ORDER_STATUSES;
 
   constructor(
     private fb: FormBuilder,

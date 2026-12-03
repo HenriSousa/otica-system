@@ -1,3 +1,34 @@
+## CRM V3 - Controle de Laboratórios
+
+### Adicionado
+- Gestão de laboratórios com cadastro, edição, listagem e ativação/desativação.
+- Pedidos vinculados a OS e laboratórios, com filtros, indicadores, visualização da receita existente e histórico de movimentações.
+- Fluxo próprio validado: `PENDING_SEND`, `SENT`, `IN_PRODUCTION`, `RECEIVED`, `COMPLETED` e `CANCELED`.
+- Preparação manual de mensagem revisável pelo WhatsApp; abrir o link não marca o pedido como enviado.
+- Entidades JPA aditivas para `laboratories`, `laboratory_orders` e `laboratory_order_history`.
+
+### Compatibilidade
+- Status e transições da OS permanecem inalterados; mudanças de status do laboratório não atualizam automaticamente a OS.
+- OS com múltiplos pedidos são suportadas; pedidos ativos duplicados para o mesmo par OS/laboratório são rejeitados.
+- Laboratórios vinculados são preservados e desativados em vez de excluídos fisicamente.
+
+## Correção - Opções do Status da OS
+
+### Corrigido
+- Dropdown de status agora lista os sete valores oficiais, incluindo Aguardando laboratório e Aguardando retirada.
+- Criação, edição, visualização da OS e histórico CRM compartilham os mesmos rótulos em português, preservando os enums enviados ao backend.
+
+## CRM V3 - Aguardando Retirada
+
+### Adicionado
+- Tela CRM `/crm/awaiting-pickup` com pesquisa por cliente ou ID da OS, indicador baseado nos resultados da API, estado vazio, carregamento e tratamento de erro.
+- Endpoint `GET /api/service-orders/awaiting-pickup`, consultando exclusivamente o status existente `AWAITING_PICKUP`.
+- Ações para abrir a visualização existente da OS e preparar mensagem revisável no WhatsApp.
+- Formatação de datas civis compartilhada, sem conversão de fuso ou alteração de dia.
+
+### Compatibilidade
+- Nenhum status, regra de transição ou registro do banco foi alterado.
+
 ## Correção - Datas de Nascimento no CRM
 
 ### Corrigido

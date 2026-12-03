@@ -1,6 +1,7 @@
 package com.otica_system.repository.serviceorder;
 
 import com.otica_system.domain.serviceorder.ServiceOrder;
+import com.otica_system.domain.serviceorder.ServiceOrderStatus;
 import com.otica_system.dto.serviceorder.CrmDashboardDTO;
 import com.otica_system.dto.serviceorder.CustomerCrmSummaryDTO;
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -11,6 +12,8 @@ import java.util.List;
 
 @Repository
 public interface ServiceOrderRepository extends JpaRepository<ServiceOrder, Long> {
+    List<ServiceOrder> findByStatusOrderByIssueDateAsc(ServiceOrderStatus status);
+
     List<ServiceOrder> findByCustomerCpf(String customerCpf);
 
     List<ServiceOrder> findByCustomerId(Long customerId);

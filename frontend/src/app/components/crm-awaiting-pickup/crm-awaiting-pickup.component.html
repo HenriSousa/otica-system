@@ -1,0 +1,84 @@
+<div class="container">
+  <div class="header">
+    <div>
+      <h1>Aguardando Retirada</h1>
+      <p>Ordens prontas que aguardam retirada pelo cliente.</p>
+    </div>
+  </div>
+
+  <div *ngIf="error" class="error-message" role="alert">
+    <span>{{ error }}</span>
+    <button type="button" class="btn btn-secondary" (click)="loadOrders()">Tentar novamente</button>
+  </div>
+  <div *ngIf="loading" class="loading" role="status">Carregando ordens...</div>
+
+  <ng-container *ngIf="!loading">
+    <section class="card metric-card" aria-label="Indicador de ordens aguardando retirada">
+      <div>
+        <p class="metric-label">Ordens aguardando retirada</p>
+        <strong>{{ orders.length }}</strong>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="filters">
+        <div class="filter-group">
+          <label for="order-search">Pesquisar OS ou cliente</label>
+          <input
+            id="order-search"
+            type="search"
+            [(ngModel)]="searchTerm"
+            (ngModelChange)="applyFilter()"
+            placeholder="Nome do cliente ou número da OS"
+          />
+        </div>
+        <button type="button" class="btn btn-secondary" (click)="clearFilter()">Limpar</button>
+      </div>
+
+      <div *ngIf="!error && orders.length === 0" class="empty-state">
+        <div class="empty-icon">📦</div>
+        <h2>Nenhuma OS aguardando retirada</h2>
+        <p>Quando houver ordens disponíveis para retirada, elas aparecerão nesta lista.</p>
+      </div>
+
+      <div *ngIf="!error && orders.length > 0 && filteredOrders.length === 0" class="empty-state">
+        <h2>Nenhuma ordem encontrada</h2>
+        <p>Não há ordens correspondentes à pesquisa informada.</p>
+      </div>
+
+      <div *ngIf="!error && filteredOrders.length > 0" class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>OS</th>
+              <th>Cliente</th>
+              <th>Telefone</th>
+              <th>Emissão</th>
+              <th>Entrega prevista</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of filteredOrders">
+              <td>#{{ order.id }}</td>
+              <td>{{ order.customerName || '—' }}</td>
+              <td>{{ order.customerPhone || '—' }}</td>
+              <td>{{ formatDate(order.issueDate) }}</td>
+              <td>{{ formatDate(order.deliveryDate) }}</td>
+              <td class="text-right actions">
+                <button type="button" class="btn btn-primary" (click)="viewOrder(order.id)">Visualizar</button>
+                <button
+                  type="button"
+                  class="btn btn-secondary"
+                  [disabled]="!order.customerPhone"
+                  (click)="openWhatsApp(order)"
+                  aria-label="Abrir conversa no WhatsApp"
+                >WhatsApp</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </ng-container>
+</div>

@@ -2,6 +2,7 @@ package com.otica_system.service.serviceorder.impl;
 
 import com.otica_system.domain.customer.Customer;
 import com.otica_system.domain.serviceorder.ServiceOrder;
+import com.otica_system.domain.serviceorder.ServiceOrderStatus;
 import com.otica_system.dto.serviceorder.CreateServiceOrderDTO;
 import com.otica_system.dto.serviceorder.CustomerCrmSummaryDTO;
 import com.otica_system.dto.serviceorder.UpdateServiceOrderDTO;
@@ -34,6 +35,12 @@ public class ServiceOrderServiceImpl implements ServiceOrderService {
     @Transactional(readOnly = true)
     public List<ServiceOrder> findAll() {
         return repository.findAll();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<ServiceOrder> findAwaitingPickup() {
+        return repository.findByStatusOrderByIssueDateAsc(ServiceOrderStatus.AWAITING_PICKUP);
     }
 
     @Override

@@ -12,6 +12,8 @@ public interface ServiceOrderService {
 
     List<ServiceOrder> findAll();
 
+    List<ServiceOrder> findAwaitingPickup();
+
     Optional<ServiceOrder> findById(Long id);
 
     List<ServiceOrder> findByCpf(String cpf);

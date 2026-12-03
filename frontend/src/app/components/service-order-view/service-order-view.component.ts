@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ServiceOrder } from '../../models/service-order.model';
 import { ServiceOrderService } from '../../services/service-order.service';
+import { getServiceOrderStatusLabel } from '../../utils/service-order-status.util';
 import { ServiceOrderPrintComponent } from '../service-order-print/service-order-print.component';
 import { ServiceOrderPdfClientComponent } from '../service-order-pdf-client/service-order-pdf-client.component';
 import { ServiceOrderPdfLaboratoryComponent } from '../service-order-pdf-laboratory/service-order-pdf-laboratory.component';
@@ -58,6 +59,10 @@ export class ServiceOrderViewComponent implements OnInit {
 
   back() {
     this.router.navigate(['/service-orders']);
+  }
+
+  statusLabel(status?: string): string {
+    return getServiceOrderStatusLabel(status);
   }
 
   edit() {

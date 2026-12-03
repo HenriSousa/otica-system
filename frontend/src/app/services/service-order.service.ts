@@ -28,6 +28,10 @@ export class ServiceOrderService {
     return this.http.get<ServiceOrder[]>(this.apiUrl);
   }
 
+  findAwaitingPickup(): Observable<ServiceOrder[]> {
+    return this.http.get<ServiceOrder[]>(`${this.apiUrl}/awaiting-pickup`);
+  }
+
   findById(id: number): Observable<ServiceOrder> {
     return this.http.get<ServiceOrder>(`${this.apiUrl}/${id}`);
   }

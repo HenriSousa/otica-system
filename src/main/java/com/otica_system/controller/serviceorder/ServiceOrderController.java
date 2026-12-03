@@ -54,6 +54,11 @@ public class ServiceOrderController {
         return ResponseEntity.ok(list);
     }
 
+    @GetMapping("/awaiting-pickup")
+    public ResponseEntity<List<ServiceOrder>> findAwaitingPickup() {
+        return ResponseEntity.ok(service.findAwaitingPickup());
+    }
+
     @GetMapping("/cpf")
     public ResponseEntity<List<ServiceOrder>> findByCpf(@RequestParam String cpf) {
         List<ServiceOrder> result = service.findByCpf(cpf);

@@ -1,0 +1,302 @@
+<div class="container">
+  <header class="header">
+    <div>
+      <h1>Laboratório</h1>
+      <p>Pedidos, movimentações e cadastro de laboratórios.</p>
+    </div>
+    <button type="button" class="btn btn-primary" *ngIf="activeTab === 'orders'" (click)="createOrder()">
+      Novo pedido
+    </button>
+    <button type="button" class="btn btn-primary" *ngIf="activeTab === 'laboratories'" (click)="createLaboratory()">
+      Novo laboratório
+    </button>
+  </header>
+
+  <div *ngIf="error" class="feedback error-message" role="alert">{{ error }}</div>
+  <div *ngIf="success" class="feedback success-message" role="status">{{ success }}</div>
+  <div *ngIf="loading" class="loading" role="status">Carregando dados do laboratório...</div>
+
+  <ng-container *ngIf="!loading">
+    <section class="metrics-grid" aria-label="Indicadores dos pedidos de laboratório">
+      <article class="metric-card metric-total">
+        <span>Total de pedidos</span>
+        <strong>{{ orders.length }}</strong>
+      </article>
+      <article class="metric-card metric-pending">
+        <span>Aguardando envio</span>
+        <strong>{{ pendingCount }}</strong>
+      </article>
+      <article class="metric-card metric-sent">
+        <span>Enviados</span>
+        <strong>{{ sentCount }}</strong>
+      </article>
+      <article class="metric-card metric-production">
+        <span>Em produção</span>
+        <strong>{{ productionCount }}</strong>
+      </article>
+      <article class="metric-card metric-received">
+        <span>Recebidos pela ótica</span>
+        <strong>{{ receivedCount }}</strong>
+      </article>
+    </section>
+
+    <nav class="tabs" aria-label="Seções do módulo Laboratório">
+      <button type="button" [class.active]="activeTab === 'orders'" (click)="setTab('orders')">Pedidos</button>
+      <button type="button" [class.active]="activeTab === 'laboratories'" (click)="setTab('laboratories')">Laboratórios</button>
+    </nav>
+
+    <section class="card" *ngIf="activeTab === 'orders'">
+      <div class="filters">
+        <div class="filter-group search-group">
+          <label for="order-search">Pesquisar pedidos</label>
+          <input id="order-search" type="search" [(ngModel)]="searchTerm" placeholder="Número da OS, cliente ou laboratório" />
+        </div>
+        <div class="filter-group">
+          <label for="laboratory-filter">Laboratório</label>
+          <select id="laboratory-filter" [(ngModel)]="laboratoryFilter">
+            <option value="">Todos</option>
+            <option *ngFor="let laboratory of laboratories" [value]="laboratory.id">{{ laboratory.name }}</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label for="status-filter">Status</label>
+          <select id="status-filter" [(ngModel)]="statusFilter">
+            <option value="">Todos</option>
+            <option *ngFor="let status of statusOptions" [value]="status.value">{{ status.label }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div *ngIf="orders.length === 0" class="empty-state">
+        <div class="empty-icon">🧪</div>
+        <h2>Nenhum pedido cadastrado</h2>
+        <p>Cadastre um laboratório e crie o primeiro pedido vinculado a uma OS.</p>
+      </div>
+      <div *ngIf="orders.length > 0 && filteredOrders.length === 0" class="empty-state">
+        <h2>Nenhum pedido encontrado</h2>
+        <p>Altere a pesquisa ou os filtros para ver outros resultados.</p>
+      </div>
+
+      <div *ngIf="filteredOrders.length > 0" class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Pedido</th>
+              <th>OS</th>
+              <th>Cliente</th>
+              <th>Laboratório</th>
+              <th>Envio</th>
+              <th>Status</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of filteredOrders">
+              <td>#{{ order.id }}</td>
+              <td>#{{ order.serviceOrderId }}</td>
+              <td>{{ order.customerName }}</td>
+              <td>{{ order.laboratoryName }}</td>
+              <td>{{ formatDateTime(order.sentAt) }}</td>
+              <td><span class="status-badge" [ngClass]="statusClass(order.status)">{{ statusLabel(order.status) }}</span></td>
+              <td class="text-right">
+                <button type="button" class="btn btn-secondary" (click)="openDetails(order)">Visualizar e gerenciar</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card" *ngIf="activeTab === 'laboratories'">
+      <div *ngIf="laboratories.length === 0" class="empty-state">
+        <div class="empty-icon">🏢</div>
+        <h2>Nenhum laboratório cadastrado</h2>
+        <p>Cadastre o laboratório para começar a encaminhar pedidos.</p>
+      </div>
+      <div *ngIf="laboratories.length > 0" class="table-responsive">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Laboratório</th>
+              <th>Contato</th>
+              <th>Telefone</th>
+              <th>WhatsApp</th>
+              <th>E-mail</th>
+              <th>Situação</th>
+              <th class="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let laboratory of laboratories">
+              <td>{{ laboratory.name }}</td>
+              <td>{{ laboratory.contactName || '—' }}</td>
+              <td>{{ laboratory.phone || '—' }}</td>
+              <td>{{ laboratory.whatsapp || '—' }}</td>
+              <td>{{ laboratory.email || '—' }}</td>
+              <td>
+                <span class="status-badge" [class.status-active]="laboratory.active" [class.status-inactive]="!laboratory.active">
+                  {{ laboratory.active ? 'Ativo' : 'Inativo' }}
+                </span>
+              </td>
+              <td class="text-right actions">
+                <button type="button" class="btn btn-secondary" (click)="editLaboratory(laboratory)">Editar</button>
+                <button type="button" class="btn btn-quiet" (click)="toggleLaboratory(laboratory)">
+                  {{ laboratory.active ? 'Desativar' : 'Ativar' }}
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </ng-container>
+</div>
+
+<div class="modal-backdrop" *ngIf="showLaboratoryForm" (click)="closeLaboratoryForm()">
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="laboratory-dialog-title" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <h2 id="laboratory-dialog-title">{{ selectedLaboratory ? 'Editar laboratório' : 'Novo laboratório' }}</h2>
+      <button type="button" class="icon-button" aria-label="Fechar" (click)="closeLaboratoryForm()">×</button>
+    </header>
+    <form (ngSubmit)="saveLaboratory()">
+      <div class="form-grid">
+        <label>Nome *<input name="laboratoryName" [(ngModel)]="laboratoryDraft.name" required maxlength="150" /></label>
+        <label>Nome do contato<input name="contactName" [(ngModel)]="laboratoryDraft.contactName" maxlength="150" /></label>
+        <label>Telefone<input name="laboratoryPhone" [(ngModel)]="laboratoryDraft.phone" maxlength="30" /></label>
+        <label>WhatsApp<input name="laboratoryWhatsapp" [(ngModel)]="laboratoryDraft.whatsapp" maxlength="30" /></label>
+        <label>E-mail<input name="laboratoryEmail" type="email" [(ngModel)]="laboratoryDraft.email" maxlength="255" /></label>
+        <label class="wide-field">Endereço<input name="laboratoryAddress" [(ngModel)]="laboratoryDraft.address" maxlength="500" /></label>
+      </div>
+      <footer class="dialog-actions">
+        <button type="button" class="btn btn-quiet" (click)="closeLaboratoryForm()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving">{{ saving ? 'Salvando...' : 'Salvar laboratório' }}</button>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<div class="modal-backdrop" *ngIf="showOrderForm" (click)="closeOrderForm()">
+  <section class="dialog dialog-wide" role="dialog" aria-modal="true" aria-labelledby="order-dialog-title" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <h2 id="order-dialog-title">Novo pedido ao laboratório</h2>
+      <button type="button" class="icon-button" aria-label="Fechar" (click)="closeOrderForm()">×</button>
+    </header>
+    <form (ngSubmit)="saveOrder()">
+      <div class="form-grid">
+        <label>Ordem de Serviço *
+          <select name="serviceOrder" [(ngModel)]="orderDraft.serviceOrderId" required>
+            <option [ngValue]="0" disabled>Selecione uma OS</option>
+            <option *ngFor="let order of serviceOrders" [ngValue]="order.id">OS #{{ order.id }} · {{ order.customerName }}</option>
+          </select>
+        </label>
+        <label>Laboratório ativo *
+          <select name="laboratory" [(ngModel)]="orderDraft.laboratoryId" required>
+            <option [ngValue]="0" disabled>Selecione um laboratório</option>
+            <option *ngFor="let laboratory of activeLaboratories" [ngValue]="laboratory.id">{{ laboratory.name }}</option>
+          </select>
+        </label>
+      </div>
+
+      <section *ngIf="selectedServiceOrder as order" class="order-preview">
+        <h3>Conferência da OS #{{ order.id }}</h3>
+        <p><strong>Cliente:</strong> {{ order.customerName }} · <strong>Telefone:</strong> {{ order.customerPhone }}</p>
+        <div class="prescription-grid">
+          <span><b>OD Esférico</b>{{ order.rightEyeSphere || '—' }}</span>
+          <span><b>OD Cilíndrico</b>{{ order.rightEyeCylinder || '—' }}</span>
+          <span><b>OD Eixo</b>{{ order.rightEyeAxis || '—' }}</span>
+          <span><b>OE Esférico</b>{{ order.leftEyeSphere || '—' }}</span>
+          <span><b>OE Cilíndrico</b>{{ order.leftEyeCylinder || '—' }}</span>
+          <span><b>OE Eixo</b>{{ order.leftEyeAxis || '—' }}</span>
+          <span><b>AD</b>{{ order.ad || '—' }}</span>
+          <span><b>DP</b>{{ order.dp || '—' }}</span>
+          <span><b>DNP</b>{{ order.dnp || '—' }}</span>
+          <span><b>Tipo de lente</b>{{ order.lensType || '—' }}</span>
+        </div>
+      </section>
+      <label class="notes-field">Observações do pedido<textarea name="orderNotes" [(ngModel)]="orderDraft.notes" rows="3"></textarea></label>
+      <footer class="dialog-actions">
+        <button type="button" class="btn btn-quiet" (click)="closeOrderForm()">Cancelar</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving">{{ saving ? 'Criando...' : 'Criar pedido' }}</button>
+      </footer>
+    </form>
+  </section>
+</div>
+
+<div class="modal-backdrop" *ngIf="selectedOrder" (click)="closeDetails()">
+  <section class="dialog dialog-wide details-dialog" role="dialog" aria-modal="true" aria-labelledby="details-dialog-title" (click)="$event.stopPropagation()">
+    <header class="dialog-header">
+      <div>
+        <h2 id="details-dialog-title">Pedido #{{ selectedOrder.id }} · OS #{{ selectedOrder.serviceOrderId }}</h2>
+        <span class="status-badge" [ngClass]="statusClass(selectedOrder.status)">{{ statusLabel(selectedOrder.status) }}</span>
+      </div>
+      <button type="button" class="icon-button" aria-label="Fechar" (click)="closeDetails()">×</button>
+    </header>
+
+    <div class="details-grid">
+      <div><b>Cliente</b><span>{{ selectedOrder.customerName }}</span></div>
+      <div><b>Telefone</b><span>{{ selectedOrder.customerPhone }}</span></div>
+      <div><b>Laboratório</b><span>{{ selectedOrder.laboratoryName }}</span></div>
+      <div><b>Status geral da OS</b><span>{{ serviceOrderStatusLabel(selectedOrder.serviceOrderStatus) }}</span></div>
+      <div><b>Emissão da OS</b><span>{{ formatDate(selectedOrder.issueDate) }}</span></div>
+      <div><b>Entrega prevista</b><span>{{ formatDate(selectedOrder.deliveryDate) }}</span></div>
+      <div><b>Enviado</b><span>{{ formatDateTime(selectedOrder.sentAt) }}</span></div>
+      <div><b>Recebido</b><span>{{ formatDateTime(selectedOrder.receivedAt) }}</span></div>
+    </div>
+
+    <section class="order-preview">
+      <h3>Receita óptica da OS</h3>
+      <div class="prescription-grid">
+        <span><b>OD Esférico</b>{{ opticalValue(selectedOrder.rightEyeSphere) }}</span>
+        <span><b>OD Cilíndrico</b>{{ opticalValue(selectedOrder.rightEyeCylinder) }}</span>
+        <span><b>OD Eixo</b>{{ opticalValue(selectedOrder.rightEyeAxis) }}</span>
+        <span><b>OE Esférico</b>{{ opticalValue(selectedOrder.leftEyeSphere) }}</span>
+        <span><b>OE Cilíndrico</b>{{ opticalValue(selectedOrder.leftEyeCylinder) }}</span>
+        <span><b>OE Eixo</b>{{ opticalValue(selectedOrder.leftEyeAxis) }}</span>
+        <span><b>AD</b>{{ opticalValue(selectedOrder.ad) }}</span>
+        <span><b>DP</b>{{ opticalValue(selectedOrder.dp) }}</span>
+        <span><b>DNP</b>{{ opticalValue(selectedOrder.dnp) }}</span>
+        <span><b>Tipo de lente</b>{{ opticalValue(selectedOrder.lensType) }}</span>
+      </div>
+    </section>
+
+    <section class="status-update" *ngIf="availableTransitions.length > 0">
+      <h3>Atualizar andamento</h3>
+      <div class="status-form">
+        <label>Próximo status
+          <select name="nextStatus" [(ngModel)]="nextStatus">
+            <option value="">Selecione</option>
+            <option *ngFor="let status of availableTransitions" [value]="status">{{ statusLabel(status) }}</option>
+          </select>
+        </label>
+        <label>Observação da movimentação<textarea name="statusNotes" [(ngModel)]="statusNotes" rows="2"></textarea></label>
+        <button type="button" class="btn btn-primary" [disabled]="saving || !nextStatus" (click)="updateStatus()">
+          {{ saving ? 'Atualizando...' : 'Registrar status' }}
+        </button>
+      </div>
+    </section>
+
+    <section class="whatsapp-section" *ngIf="selectedOrder.status === 'PENDING_SEND'">
+      <h3>Envio manual pelo WhatsApp</h3>
+      <button type="button" class="btn btn-secondary" (click)="prepareWhatsApp()">Preparar mensagem</button>
+      <label *ngIf="whatsappMessage" class="message-preview">Revise e ajuste a mensagem antes de abrir o WhatsApp
+        <textarea name="whatsappMessage" [(ngModel)]="whatsappMessage" rows="8"></textarea>
+      </label>
+      <button type="button" class="btn btn-whatsapp" *ngIf="whatsappMessage" (click)="openWhatsApp()">Abrir conversa no WhatsApp</button>
+      <p>O pedido só será marcado como enviado após selecionar “Enviado ao laboratório” e confirmar a ação.</p>
+    </section>
+
+    <section class="history-section">
+      <h3>Histórico de movimentações</h3>
+      <div *ngIf="history.length === 0" class="empty-history">Nenhuma movimentação registrada.</div>
+      <ol *ngIf="history.length > 0" class="history-list">
+        <li *ngFor="let item of history">
+          <div class="history-heading">
+            <strong>{{ item.previousStatus ? statusLabel(item.previousStatus) : 'Criação' }} → {{ statusLabel(item.newStatus) }}</strong>
+            <time>{{ formatDateTime(item.createdAt) }}</time>
+          </div>
+          <p *ngIf="item.notes">{{ item.notes }}</p>
+        </li>
+      </ol>
+    </section>
+  </section>
+</div>

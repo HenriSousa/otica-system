@@ -94,7 +94,7 @@
             <tr *ngFor="let order of orders">
               <td>#{{ order.id }}</td>
               <td>{{ order.issueDate || '—' }}</td>
-              <td>{{ order.status || '—' }}</td>
+              <td>{{ statusLabel(order.status) }}</td>
               <td>{{ formatCurrency(order.totalValue) }}</td>
               <td>
                 <button type="button" class="btn btn-secondary" (click)="viewOrder(order.id)">Visualizar</button>

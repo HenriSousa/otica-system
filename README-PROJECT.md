@@ -388,6 +388,40 @@ Response example:
 - Solution: the frontend parses and formats date-only values using their year, month, and day components. The backend already uses Java `LocalDate`, which remains serialized as `yyyy-MM-dd`.
 - Customer creation and editing continue to send and receive ISO date strings directly through `<input type="date">`. No database records or stored dates are modified.
 
+#### Awaiting Pickup Screen
+- CRM route: `/crm/awaiting-pickup`
+- API endpoint: `GET /api/service-orders/awaiting-pickup`
+- Returns only service orders with status `AWAITING_PICKUP`; it excludes `READY`, `DELIVERED`, and `CANCELED` without changing the existing status enum or transition rules.
+- Shows an API-backed order count, search by customer name or order ID, the existing service-order view, and a user-reviewed WhatsApp message link.
+- Issue and expected delivery dates use the shared date-only formatter, preserving `yyyy-MM-dd` calendar days in `dd/MM/yyyy` display.
+
+#### Laboratory Control
+- CRM route: `/crm/laboratory`
+- `laboratories`: active/inactive directory with name, contact, phone, WhatsApp, e-mail, address, and audit timestamps. Laboratories are deactivated instead of physically deleted.
+- `laboratory_orders`: links an existing service order to a laboratory; an OS can have multiple requests. Only one non-terminal request for the same OS/laboratory pair is allowed at a time; a new request is allowed after completion or cancellation.
+- `laboratory_order_history`: append-only status movement history. The initial `PENDING_SEND` status is recorded at creation; status changes and history writes share a transaction.
+- Laboratory request statuses: `PENDING_SEND`, `SENT`, `IN_PRODUCTION`, `RECEIVED`, `COMPLETED`, `CANCELED`. Transitions are validated independently from the service-order status. No laboratory action changes `ServiceOrder.status` automatically.
+- Dates for the OS remain date-only values. Sent, received, and audit timestamps use `LocalDateTime`; the Angular view formats the serialized components without timezone conversion.
+- WhatsApp uses a reviewed, editable message and a `wa.me` link. Opening the link does not change order status; marking `SENT` requires a separate explicit confirmation. No automatic messaging/API integration is enabled.
+
+**Laboratory endpoints**
+```http
+GET    /api/laboratories
+GET    /api/laboratories/active
+GET    /api/laboratories/{id}
+POST   /api/laboratories
+PUT    /api/laboratories/{id}
+PATCH  /api/laboratories/{id}/active
+
+GET    /api/laboratory-orders
+GET    /api/laboratory-orders/{id}
+GET    /api/laboratory-orders/{id}/history
+POST   /api/laboratory-orders
+PATCH  /api/laboratory-orders/{id}/status
+```
+
+The project currently uses Hibernate `ddl-auto=update` and has no migration framework or SQL migration scripts. These tables are mapped as additive JPA entities with foreign keys to `service_orders` and `laboratories`; no existing service-order enum or records are modified.
+
 #### Centralized Customer Classification Service
 - ✅ Backend service (`CustomerClassificationService`) centralizing classification rules
 - ✅ Frontend service (`customer-classification.service.ts`) replicating rules for UI rendering

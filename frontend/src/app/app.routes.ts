@@ -9,6 +9,8 @@ import { CrmDashboardComponent } from './components/crm-dashboard/crm-dashboard.
 import { CrmHomeComponent } from './components/crm-home/crm-home.component';
 import { CrmLayoutComponent } from './components/crm-layout/crm-layout.component';
 import { CrmBirthdaysComponent } from './components/crm-birthdays/crm-birthdays.component';
+import { CrmAwaitingPickupComponent } from './components/crm-awaiting-pickup/crm-awaiting-pickup.component';
+import { CrmLaboratoryComponent } from './components/crm-laboratory/crm-laboratory.component';
 
 export const routes: Routes = [
   { path: '', redirectTo: '/customers', pathMatch: 'full' },
@@ -27,7 +29,9 @@ export const routes: Routes = [
       { path: 'dashboard', component: CrmDashboardComponent },
       { path: 'customers', component: CrmHomeComponent },
       { path: 'customers/:id', component: CrmCustomerComponent },
-      { path: 'birthdays', component: CrmBirthdaysComponent }
+      { path: 'birthdays', component: CrmBirthdaysComponent },
+      { path: 'awaiting-pickup', component: CrmAwaitingPickupComponent },
+      { path: 'laboratory', component: CrmLaboratoryComponent }
     ]
   },
   { path: '**', redirectTo: '/customers' }
